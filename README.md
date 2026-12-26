@@ -1,0 +1,41 @@
+# Apocalyp-ze!
+
+A zombie shooter for 1 to 4 players that runs in the browser. Hold a derelict plant through waves of the dead, buy guns between waves, beat the boss.
+
+![In the generator hall](preview.jpg)
+
+## Put it online with GitHub Pages
+
+1. On github.com press **+**, then **New repository**. Name it `apocalyp-ze`, keep it **Public**, press **Create repository**.
+2. On the next page press **uploading an existing file**.
+3. Open the unzipped folder on your computer, select **everything inside it** (`index.html`, `README.md`, `preview.jpg` and the folders `css`, `js`, `data`) and drag it onto the page. Wait until all 66 files are listed, then press **Commit changes**.
+4. Open **Settings**, then **Pages**. Under *Branch* choose **main** and **/ (root)**, press **Save**.
+5. After a minute or two the game is at `https://YOUR-NAME.github.io/apocalyp-ze/`.
+
+`index.html` has to sit at the top of the repository, not inside another folder. Opening it straight from your disk does not work, because browsers block game files loaded that way.
+
+## Play together
+
+Press **Host an online match**, then **Copy invite link**, and send the link to up to three friends. They can also type the four-letter code under **Join a match**. Any friend with a modern browser can join, no account needed.
+
+Browsers connect to each other directly. A free public server (PeerJS cloud) introduces them; no game data goes through it. Some office, school and mobile networks block direct connections. If a friend cannot get in, another network usually helps.
+
+If the host leaves, somebody else takes over and the match goes on.
+
+## Controls
+
+| Key | Action |
+|---|---|
+| W A S D, mouse | Move, look |
+| Left / right button | Fire / aim |
+| R, F | Reload, melee |
+| Q, G, T | Heal, throwable, gadget |
+| E | Use, revive |
+| V | First or third person |
+| Tab | Scoreboard |
+
+The full list is in the game under **Controls**. Phones get touch buttons. If it runs slowly, lower **Graphics** in **Settings**.
+
+## Changing things
+
+Nothing is minified. Weapons, enemies and perks are in `js/data.js`, the look of menus and HUD in `css/game.css`, the matchmaking server address at the top of `js/p2p.js`.
