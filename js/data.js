@@ -20,9 +20,18 @@ const WEP={
  lever:{n:'Longhorn',m:'lever',slot:2,p:'deadeye',cost:500,k:'hit',d:120,rpm:92,mag:10,res:90,rl:.42,shell:1,sp:.02,ads:.001,rec:[.034,.008],t:'ball',snd:'lever',hm:2.4,pierce:1,fo:60,cyc:'lever',desc:'Lever action. Every headshot counts.'},
  rail:{n:'Coldfront',m:'rail',slot:2,p:'deadeye',cost:1950,k:'hit',d:560,rpm:46,mag:5,res:45,rl:2.9,sp:.05,ads:0,rec:[.075,.01],t:'cold',snd:'rail',hm:2.4,pierce:8,fo:200,zoom:3.2,freeze:.5,beam:1,desc:'Rail rifle. Slugs freeze what they do not kill.'},
  katana:{n:'Widow',m:'katana',slot:2,p:'reaper',cost:500,k:'melee',d:118,rpm:118,reach:2.9,arc:.75,t:'cut',snd:'swing',spd:1.12,block:.7,cleave:4,desc:'Hold aim to block. Swings cut through four.'},
- axe:{n:'Bonecleaver',m:'axe',slot:2,p:'reaper',cost:1200,k:'melee',heavy:1,d:330,rpm:62,reach:2.9,arc:.6,t:'cut',snd:'swingh',spd:1.0,block:.6,cleave:3,stum:3,desc:'Slow, brutal, staggers the big ones.'}};
+ axe:{n:'Bonecleaver',m:'axe',slot:2,p:'reaper',cost:1200,k:'melee',heavy:1,d:330,rpm:62,reach:2.9,arc:.6,t:'cut',snd:'swingh',spd:1.0,block:.6,cleave:3,stum:3,desc:'Slow, brutal, staggers the big ones.'},
+ // second armoury. New entries go at the end: their place in this list is what travels over the network
+ burst:{n:'Kestrel',m:'burst',slot:2,p:'trooper',cost:900,k:'hit',burst:3,gap:.20,auto:1,d:47,rpm:960,mag:36,res:288,rl:1.95,sp:.014,ads:.0025,rec:[.0085,.003],t:'ball',snd:'burst',hm:2.1,fo:42,desc:'Three-round bursts that land where you point.'},
+ rivet:{n:'Rivet Cannon',m:'rivet',slot:2,p:'rigger',cost:1150,k:'hit',auto:1,d:54,rpm:430,mag:44,res:308,rl:2.5,sp:.022,ads:.008,rec:[.012,.006],t:'ball',snd:'rivet',hm:1.7,fo:26,stum:1.3,ric:1,wall:1.8,desc:'Hot steel that bounces off walls into the next one.'},
+ lance:{n:'Sunlance',m:'lance',slot:2,p:'pyro',cost:1800,k:'beam',auto:1,d:26,rpm:900,mag:150,res:600,rl:2.8,sp:0,ads:0,rec:[.0008,.0012],t:'fire',snd:'lance',loop:1,reach:26,hm:1.5,burn:3,wall:3,desc:'A heat beam. The longer it stays on, the harder it burns.'},
+ mist:{n:'Mercy',m:'mist',slot:2,p:'medic',cost:1150,k:'proj',pk:1,d:150,rad:2.8,rpm:110,mag:6,res:48,rl:.5,shell:1,sp:.012,ads:.004,rec:[.034,.008],t:'bio',snd:'mist',vel:27,desc:'Gas shells. The cloud heals your team and eats the dead.'},
+ dart:{n:'Hemlock',m:'dart',slot:1,p:'medic',cost:450,k:'hit',d:62,rpm:260,mag:12,res:120,rl:1.5,sp:.010,ads:.002,rec:[.014,.005],t:'bio',snd:'dart',hm:2.2,fo:34,healShot:18,poison:1,spd:1.05,desc:'Poison darts for them, a strong dose for your friends.'},
+ xbow:{n:'Nightjar',m:'xbow',slot:2,p:'deadeye',cost:1200,k:'proj',pk:2,d:330,rad:2.7,rpm:62,mag:5,res:40,rl:2.3,sp:.012,ads:.0005,rec:[.020,.006],t:'blast',snd:'xbow',hm:2.6,vel:64,zoom:1.9,desc:'Silent bolts. They stick, wait a moment, then go off.'},
+ hammer:{n:'Grave Hammer',m:'hammer',slot:2,p:'reaper',cost:1700,k:'melee',heavy:1,d:290,rpm:54,reach:2.9,arc:.62,t:'cut',snd:'swingh',spd:.96,block:.65,cleave:2,stum:4,slam:{r:3.1,d:150},wall:3,desc:'Shakes the floor when it lands. Opens walls in one blow.'},
+ saw:{n:'Ripsaw',m:'saw',slot:2,p:'reaper',cost:1400,k:'saw',auto:1,d:34,rpm:760,mag:130,res:520,rl:2.4,reach:2.35,arc:.42,sp:0,ads:0,rec:[.0012,.003],t:'cut',snd:'sawrun',loop:1,idle:1,hm:1.6,cleave:3,stum:.5,wall:1.6,spd:1.02,desc:'A chain blade that never stops as long as it has fuel.'}};
 for(const k in WEP){WEP[k].id=k}const WL=Object.keys(WEP),WI=Object.fromEntries(WL.map((k,i)=>[k,i]));
-const SHOP=['magnum','ar','battle','lmg','pump','auto12','arc','flamer','dbarrel','launcher','smg','serum','lever','rail','katana','axe'];
+const SHOP=['magnum','ar','battle','lmg','pump','auto12','arc','flamer','dbarrel','launcher','smg','serum','lever','rail','katana','axe','burst','rivet','lance','mist','dart','xbow','saw','hammer'];
 // ---- perks: five skill tiers, two choices each
 const PERKS={
  trooper:{n:'Trooper',role:'Assault',c:'#ff9d3a',rgb:[1,.55,.2],hp:100,ar:50,sp:1,start:'ar',gren:'frag',grenN:'Frag grenade',gad:'drone',gadN:'Hunter Drone',gadD:'A drone that hunts for 18 seconds.',pas:'Rifle damage and magazine size grow with level.',per:{dmg:.012,mag:.008},sk:[
