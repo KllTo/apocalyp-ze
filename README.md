@@ -8,7 +8,7 @@ A zombie shooter for 1 to 4 players that runs in the browser. Hold a derelict pl
 
 1. On github.com press **+**, then **New repository**. Name it `apocalyp-ze`, keep it **Public**, press **Create repository**.
 2. On the next page press **uploading an existing file**.
-3. Open the unzipped folder on your computer, select **everything inside it** (`index.html`, `README.md`, `preview.jpg` and the folders `css`, `js`, `data`) and drag it onto the page. Wait until all 67 files are listed, then press **Commit changes**.
+3. Open the unzipped folder on your computer, select **everything inside it** (`index.html`, `README.md`, `preview.jpg` and the folders `css`, `js`, `data`) and drag it onto the page. Wait until all 70 files are listed, then press **Commit changes**.
 4. Open **Settings**, then **Pages**. Under *Branch* choose **main** and **/ (root)**, press **Save**.
 5. After a minute or two the game is at `https://YOUR-NAME.github.io/apocalyp-ze/`.
 
@@ -26,14 +26,14 @@ If the host leaves, somebody else takes over and the match goes on.
 
 ## If the picture fails or stutters
 
-The game starts at a modest detail level and raises it only while your graphics card keeps up. If the browser loses the graphics card, the game says so and restarts one level lower by itself.
+The game starts at a modest detail level and raises it only while your graphics card keeps up. If the browser loses the graphics card, the game says so and restarts with simpler graphics by itself.
 
 If it still happens:
 
-- In Chrome open **Settings**, **System** and turn on **Use graphics acceleration when available**, then restart Chrome.
+- Add `?safe` to the end of the address, for example `https://YOUR-NAME.github.io/apocalyp-ze/?safe`. This forces the simplest graphics.
+- In Chrome open **Settings**, **System** and check that **Use graphics acceleration when available** is on, then restart Chrome.
 - Update the graphics driver.
-- Close other tabs and programs that use the graphics card.
-- Choose a lower level under **Settings**, **Graphics**.
+- Close other games and programs that use the graphics card.
 
 ## Controls
 
