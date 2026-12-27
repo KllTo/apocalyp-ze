@@ -8,9 +8,11 @@ A zombie shooter for 1 to 4 players that runs in the browser. Hold a derelict pl
 
 1. On github.com press **+**, then **New repository**. Name it `apocalyp-ze`, keep it **Public**, press **Create repository**.
 2. On the next page press **uploading an existing file**.
-3. Open the unzipped folder on your computer, select **everything inside it** (`index.html`, `README.md`, `preview.jpg` and the folders `css`, `js`, `data`) and drag it onto the page. Wait until all 66 files are listed, then press **Commit changes**.
+3. Open the unzipped folder on your computer, select **everything inside it** (`index.html`, `README.md`, `preview.jpg` and the folders `css`, `js`, `data`) and drag it onto the page. Wait until all 67 files are listed, then press **Commit changes**.
 4. Open **Settings**, then **Pages**. Under *Branch* choose **main** and **/ (root)**, press **Save**.
 5. After a minute or two the game is at `https://YOUR-NAME.github.io/apocalyp-ze/`.
+
+**Updating to a newer version:** open the repository, press **Add file**, then **Upload files**, drag in everything again and press **Commit changes**. Files with the same name are replaced. Wait two minutes, then press **Ctrl + F5** on the game page.
 
 `index.html` has to sit at the top of the repository, not inside another folder. Opening it straight from your disk does not work, because browsers block game files loaded that way.
 
@@ -21,6 +23,17 @@ Press **Host an online match**, then **Copy invite link**, and send the link to 
 Browsers connect to each other directly. A free public server (PeerJS cloud) introduces them; no game data goes through it. Some office, school and mobile networks block direct connections. If a friend cannot get in, another network usually helps.
 
 If the host leaves, somebody else takes over and the match goes on.
+
+## If the picture fails or stutters
+
+The game starts at a modest detail level and raises it only while your graphics card keeps up. If the browser loses the graphics card, the game says so and restarts one level lower by itself.
+
+If it still happens:
+
+- In Chrome open **Settings**, **System** and turn on **Use graphics acceleration when available**, then restart Chrome.
+- Update the graphics driver.
+- Close other tabs and programs that use the graphics card.
+- Choose a lower level under **Settings**, **Graphics**.
 
 ## Controls
 

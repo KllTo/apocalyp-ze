@@ -53,9 +53,15 @@ float fsh(vec3 P,vec3 N){if(uFSOn<.5)return 1.;vec4 s=uFS*vec4(P+N*.025,1.);if(s
 #endif
 
 float coneF(int i,vec3 q,float d,float d2){float c=dot(-q,uFD[i].xyz);if(c<uFD[i].w)return 0.;float s=(c-uFD[i].w)/(1.-uFD[i].w);s=smoothstep(0.,.55,s)*(.55+.75*smoothstep(.45,1.,s));return s*(.35+.65*smoothstep(.4,5.,d))/(1.+d2*.022)*(1.-d2/1600.);}
-// wr: how far each colour wraps past the terminator (skin lets red through)
-vec3 dyn(vec3 P,vec3 N,vec3 V,vec3 alb,vec3 f0,float ro,vec3 wr){vec3 o=vec3(0.);for(int i=0;i<uLN;i++){vec3 q=uLP[i].xyz-P;float d2=dot(q,q),r=uLP[i].w;if(d2>r*r)continue;float d=sqrt(d2);q/=d;float n0=dot(N,q);vec3 nl=max((n0+wr)/(1.+wr),0.);float f=1.-d2/(r*r);o+=uLC[i].rgb*(f*f/(1.+d2*.55))*(nl*alb+max(n0,0.)*spc(N,V,q,f0,ro,max(n0,0.)));}
- for(int i=0;i<uFN;i++){vec3 q=uFP[i].xyz-P;float d2=dot(q,q);if(d2>1600.)continue;float d=sqrt(d2);q/=d;float s=coneF(i,q,d,d2);if(s<=0.)continue;if(i==0)s*=fsh(P,N);float n0=dot(N,q);vec3 nl=max((n0+wr)/(1.+wr),0.);o+=uFC[i].rgb*s*(nl*alb+max(n0,0.)*spc(N,V,q,f0,ro,max(n0,0.)));}return o;}
+// wr: how far each colour wraps past the terminator (skin lets red through). Bodies add the wet film in the same loop
+#ifdef FSH_SMOOTH
+vec3 cN=vec3(0.,1.,0.);float cK=0.;
+#define WET(q,l) if(cK>0.){float cn=max(dot(cN,q),0.);o+=l*cn*min(spc(cN,V,q,vec3(.045),.12,cn),vec3(6.))*cK;}
+#else
+#define WET(q,l)
+#endif
+vec3 dyn(vec3 P,vec3 N,vec3 V,vec3 alb,vec3 f0,float ro,vec3 wr){vec3 o=vec3(0.);for(int i=0;i<uLN;i++){vec3 q=uLP[i].xyz-P;float d2=dot(q,q),r=uLP[i].w;if(d2>r*r)continue;float d=sqrt(d2);q/=d;float n0=dot(N,q);vec3 nl=max((n0+wr)/(1.+wr),0.);float f=1.-d2/(r*r);vec3 lc=uLC[i].rgb*(f*f/(1.+d2*.55));o+=lc*(nl*alb+max(n0,0.)*spc(N,V,q,f0,ro,max(n0,0.)));WET(q,lc)}
+ for(int i=0;i<uFN;i++){vec3 q=uFP[i].xyz-P;float d2=dot(q,q);if(d2>1600.)continue;float d=sqrt(d2);q/=d;float s=coneF(i,q,d,d2);if(s<=0.)continue;if(i==0)s*=fsh(P,N);float n0=dot(N,q);vec3 nl=max((n0+wr)/(1.+wr),0.);vec3 lc=uFC[i].rgb*s;o+=lc*(nl*alb+max(n0,0.)*spc(N,V,q,f0,ro,max(n0,0.)));WET(q,lc)}return o;}
 vec3 fogit(vec3 c,vec3 P){vec3 d=P-uEye;float l=length(d);float h=max(0.,1.-max(P.y,0.)*uFog2.y);float f=1.-exp(-l*uFog.w*(.45+.9*h));return mix(c,uFog.rgb*(.7+.6*h),clamp(f,0.,.92));}
 `;
 // ---- static world -------------------------------------------------------------------
@@ -111,7 +117,11 @@ GLSL.modelLit=` if(wd>0.){float dp=smoothstep(.0,.65,wd);alb=mix(tex*.95,tex*vec
  bool skin=L==12||L==14;vec3 nd=skin?mix(vec3(dot(Ng,D)),vec3(dot(N,D)),vec3(.45,.95,1.)):vec3(dot(N,D));vec3 E=f*max(.24+.52*nd,.045)*ao;vec3 f0=mix(vec3(skin?.035:.045),alb,mt),df0=alb*(1.-mt);vec3 c=df0*E;
  if(skin){c+=vec3(.20,.035,.018)*alb*f*.55*pow(clamp(1.-abs(dot(N,Dn)),0.,1.),2.)*k;}
  {float nl=max(dot(N,Dn),0.);vec3 H=normalize(V+Dn);float nh=max(dot(N,H),0.),aa=max(ro*ro,.03);vec3 F=f0+(1.-f0)*pow(1.-max(dot(V,H),0.),5.);float g=min(ggx(nh,aa)*.3,9.);if(skin)g=g*.55+min(ggx(nh,max(aa*.28,.02))*.12,5.);c+=F*g*f*k*nl*ao*.6;}
- {vec3 R=reflect(-V,N);float nv=max(dot(N,V),0.);vec3 F=f0+(max(vec3(1.-ro),f0)-f0)*pow(1.-nv,5.);float so=clamp(pow(nv+ao,2.)-1.+ao,0.,1.);c+=env(vP,R,int(room+.5),ro)*F*mix(ao,so,.5)*(L==15?1.15:.75);if(coat>.02){float fc=(.035+.965*pow(1.-nv,5.))*coat;c+=env(vP,R,int(room+.5),.09)*fc*clamp(dot(f,vec3(.5)),.12,1.1)*mix(ao,1.,.4)*1.35;if(coat>.25&&dist<7.)c+=min(dyn(vP,normalize(mix(N,Ng,.35)),V,vec3(0.),vec3(.045),.12,vec3(.04)),vec3(5.))*coat*.8;}}
+ {vec3 R=reflect(-V,N);float nv=max(dot(N,V),0.);vec3 F=f0+(max(vec3(1.-ro),f0)-f0)*pow(1.-nv,5.);float so=clamp(pow(nv+ao,2.)-1.+ao,0.,1.);c+=env(vP,R,int(room+.5),ro)*F*mix(ao,so,.5)*(L==15?1.15:.75);if(coat>.02){float fc=(.035+.965*pow(1.-nv,5.))*coat;c+=env(vP,R,int(room+.5),.09)*fc*clamp(dot(f,vec3(.5)),.12,1.1)*mix(ao,1.,.4)*1.35;
+#ifdef FSH_SMOOTH
+ if(coat>.25&&dist<7.){cN=normalize(mix(N,Ng,.35));cK=coat*.8;}
+#endif
+}}
  c+=f*fr*(.006+alb*.05)*ao;c+=dyn(vP,N,V,df0,f0,ro,skin?vec3(.42,.14,.09):vec3(.05))*(.3+.7*ao);
  float em=vE*vF.a==0.?0.:vE;vec3 ec=vA.z>0.?vec3(1.,.09,.04)*vA.z:emc;c+=ec*em*(2.3*abs(vG.w))*(wd>0.?0.:1.);
  if(burn>0.){float t=texture(tA,vec3(bp.xy*2.3+vec2(uTime*.05,-uTime*.32),12.)).g;c+=vec3(1.,.26,.04)*burn*smoothstep(.45,.62,t)*1.6;}
@@ -249,6 +259,8 @@ void main(){float d=texture(tD,uv*uK).r;vec3 P=wpos(uv,d<.04?.5:d);vec3 D=P-uEye
  o=vec4(min(S,vec3(8.)),T);}`;
 GLSL.compFS=GLSL.head+GLSL.light+GLSL.recon+GLSL.unoct+`in vec2 uv;out vec4 o;uniform sampler2D tH,tG,tAO,tVo;uniform mat4 uVP;uniform vec2 uK;uniform vec4 uLo,uLd;uniform float uFr,uAoK,uSsr,uVoK;
 float lin(float d){return .06*130./(130.-(d-.04)/.96*129.94);}
+// one low-resolution fog sample, weighted by how close its depth is to ours
+void vtap(vec2 u,float z,float g,inout vec4 s,inout float w){u=clamp(u,vec2(0.),vec2(1.));float e=textureLod(tD,u*uK,0.).r;float ez=e<.04?.4:lin(e);g*=1./(.05+abs(min(ez,24.)-min(z,24.))/min(z,24.));s+=textureLod(tVo,u*uLo.zw,0.)*g;w+=g;}
 void main(){ivec2 ip=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(tH,ip,0).rgb;float d=texelFetch(tD,ip,0).r;bool vm=d<.04,sky=d>=.99999;vec4 G=texelFetch(tG,ip,0);float z=vm?.4:lin(d);
  if(!vm&&!sky){vec3 P=wpos(uv,d);
   if(uSsr>0.&&G.a<.98&&G.b<.48){vec3 V=normalize(uEye-P),N=unoct(G.rg);vec3 R=reflect(-V,N);float wt=1.-G.a;if(R.y>-2.){float j=ign(gl_FragCoord.xy+uFr*5.588);R=normalize(R+(vec3(ign(gl_FragCoord.yx+uFr*3.1),ign(gl_FragCoord.xy*1.7+uFr*7.3),ign(gl_FragCoord.yx*1.3+uFr*2.7))-.5)*G.b*G.b*.7);
@@ -257,9 +269,12 @@ void main(){ivec2 ip=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(tH,ip,0).rgb;float
   // half-res ambient shadowing, weighted by depth so it does not bleed
   if(uAoK>0.){vec2 h=uLd.xy,p=uv*h-.5,b=floor(p),f=p-b;float s=0.,w=0.;
   // moving bodies have no usable history: average the full 3x3 dither cell here instead of over time
-  if(G.b>.985){vec2 q0=floor(uv*h)+.5;for(int i=0;i<9;i++){vec2 u=(q0+vec2(i%3-1,i/3-1))/h;vec3 e=textureLod(tAO,u*uLo.xy,0.).rgb;float g=1./(.02+abs((e.g*255.+e.b)*.25098-min(z,64.))/z);s+=e.r*g;w+=g;}}
+  if(G.b>.985){vec2 q0=floor(uv*h)+.5;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 u=(q0+vec2(x,y))/h;vec3 e=textureLod(tAO,u*uLo.xy,0.).rgb;float g=1./(.02+abs((e.g*255.+e.b)*.25098-min(z,64.))/z);s+=e.r*g;w+=g;}}
   else for(int i=0;i<4;i++){vec2 q=vec2(i&1,i>>1);vec2 u=(b+q+.5)/h;vec3 e=textureLod(tAO,u*uLo.xy,0.).rgb;float g=mix(1.-f.x,f.x,q.x)*mix(1.-f.y,f.y,q.y)+.02;g*=1./(.02+abs((e.g*255.+e.b)*.25098-min(z,64.))/z);s+=e.r*g;w+=g;}float A=s/w;float l=dot(c,vec3(.33));c*=mix(vec3(1.),mix(vec3(A),vec3(1.),vec3(.12,.03,.0)*(1.-A)),uAoK*(1.-smoothstep(.9,2.5,l)));}}
- if(uVoK>0.){vec2 h=uLd.zw,p=uv*h-.5,b=floor(p),f=p-b;vec4 s=vec4(0.);float w=0.;bool by=G.b>.985&&!sky;if(by)b=floor(uv*h);for(int i=0;i<(by?9:4);i++){vec2 q=by?vec2(i%3-1,i/3-1):vec2(i&1,i>>1);vec2 u=clamp((b+q+.5)/h,vec2(0.),vec2(1.));float e=textureLod(tD,u*uK,0.).r;float ez=e<.04?.4:lin(e);float g=by?1.:mix(1.-f.x,f.x,q.x)*mix(1.-f.y,f.y,q.y)+.02;g*=1./(.05+abs(min(ez,24.)-min(z,24.))/min(z,24.));s+=textureLod(tVo,u*uLo.zw,0.)*g;w+=g;}s/=w;c=c*s.a+s.rgb*uVoK;}
+ if(uVoK>0.){vec2 h=uLd.zw,p=uv*h-.5,b=floor(p),f=p-b;vec4 s=vec4(0.);float w=0.;
+  if(G.b>.985&&!sky){b=floor(uv*h)+.5;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++)vtap((b+vec2(x,y))/h,z,1.,s,w);}
+  else for(int y=0;y<2;y++)for(int x=0;x<2;x++)vtap((b+vec2(x,y)+.5)/h,z,mix(1.-f.x,f.x,float(x))*mix(1.-f.y,f.y,float(y))+.02,s,w);
+  s/=w;c=c*s.a+s.rgb*uVoK;}
  o=vec4(c,1.);}`;
 // temporal accumulation that also upsamples: jittered low-res input, full-res history
 GLSL.taaFS=GLSL.head+GLSL.recon+`in vec2 uv;out vec4 o;uniform sampler2D tC,tHi,tG;uniform mat4 uPV;uniform vec2 uTI,uJ,uRes;uniform float uHOn,uUp;
